@@ -28,3 +28,10 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+
+- Public video reads go through `createServerFn` in `src/lib/videos.functions.ts` with a publishable-key client, loaded via route loaders + TanStack Query; why: SSR-safe public data without exposing write access.
+- Admin access is a single shared password stored as the `ADMIN_PASSWORD` secret; every admin server function (`src/lib/admin.functions.ts`) re-checks it before using the service-role client; why: the owner asked for password-only admin, and the hidden 7-tap entrance is not security.
+- Link parsing (YouTube / Vimeo / Google Drive / direct file) lives only in `src/lib/video-source.ts`; why: one place decides playback and thumbnail source.
+- Thumbnails come from the video itself: provider thumbnails for embeds, a canvas-captured JPEG data URL stored in `videos.thumbnail_url` for direct files (public storage buckets are blocked in this workspace), falling back to a `<video>` first frame; why: no manual thumbnail uploads.

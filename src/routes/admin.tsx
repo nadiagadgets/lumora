@@ -8,7 +8,7 @@ import { AddVideoForm } from "@/components/admin/AddVideoForm";
 import { AdminVideoList } from "@/components/admin/AdminVideoList";
 import { SITE_NAME } from "@/lib/site";
 
-const STORAGE_KEY = "drishyo-admin-pass";
+const STORAGE_KEY = "lumora-admin-pass";
 
 export const Route = createFileRoute("/admin")({
   ssr: false,

@@ -4,9 +4,10 @@ import { bn } from "date-fns/locale";
 import { Play } from "lucide-react";
 import type { VideoDTO } from "@/lib/videos.functions";
 import { VideoThumb } from "./VideoThumb";
+import { toBnDigits } from "@/lib/site";
 
 export function formatVideoDate(iso: string) {
-  return format(new Date(iso), "d MMMM yyyy", { locale: bn });
+  return toBnDigits(format(new Date(iso), "d MMMM yyyy", { locale: bn }));
 }
 
 export function VideoCard({ video }: { video: VideoDTO }) {

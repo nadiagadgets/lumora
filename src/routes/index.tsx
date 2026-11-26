@@ -55,15 +55,17 @@ function HomePage() {
               <Link
                 to="/watch/$id"
                 params={{ id: featured.id }}
-                className="group relative block animate-fade-up overflow-hidden rounded-3xl shadow-card ring-1 ring-border/60"
+                className="group relative block animate-fade-up overflow-hidden rounded-3xl bg-card shadow-card ring-1 ring-border/60"
               >
-                <VideoThumb
-                  video={featured}
-                  eager
-                  className="aspect-[4/5] transition-transform duration-700 group-hover:scale-[1.03] sm:aspect-[21/9]"
-                />
-                <div className="absolute inset-0 bg-scrim" />
-                <div className="absolute inset-x-0 bottom-0 p-5 sm:p-10">
+                <div className="relative overflow-hidden">
+                  <VideoThumb
+                    video={featured}
+                    eager
+                    className="transition-transform duration-700 group-hover:scale-[1.03] sm:aspect-[21/9]"
+                  />
+                  <div className="absolute inset-0 hidden bg-scrim sm:block" />
+                </div>
+                <div className="p-5 sm:absolute sm:inset-x-0 sm:bottom-0 sm:p-10">
                   <span className="inline-flex items-center gap-1.5 rounded-full bg-brand px-3 py-1 text-xs font-bold text-primary-foreground">
                     নতুন
                   </span>

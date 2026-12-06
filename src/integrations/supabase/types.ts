@@ -14,6 +14,38 @@ export type Database = {
   }
   public: {
     Tables: {
+      admin_account_allowlist: {
+        Row: {
+          email: string
+        }
+        ComputedFields: never
+        Insert: {
+          email: string
+        }
+        Update: {
+          email?: string
+        }
+        Relationships: []
+      }
+      profiles: {
+        Row: {
+          avatar_url: string
+          display_name: string
+          id: string
+        }
+        ComputedFields: never
+        Insert: {
+          avatar_url?: string
+          display_name?: string
+          id: string
+        }
+        Update: {
+          avatar_url?: string
+          display_name?: string
+          id?: string
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           id: string

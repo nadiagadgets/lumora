@@ -32,6 +32,7 @@ use the editor.
 ## Project rules
 
 - Public video reads go through `createServerFn` in `src/lib/videos.functions.ts` with a publishable-key client, loaded via route loaders + TanStack Query; why: SSR-safe public data without exposing write access.
-- Admin access is a single shared password stored as the `ADMIN_PASSWORD` secret; every admin server function (`src/lib/admin.functions.ts`) re-checks it before using the service-role client; why: the owner asked for password-only admin, and the hidden 7-tap entrance is not security.
+- Admin routes live under the managed client-only authenticated layout; all admin functions validate the authenticated user's database role and use their RLS-scoped client, never a shared password; why: direct URLs and browser state cannot grant admin access.
+- Profiles are owner-only one-to-one rows created by an auth lifecycle trigger, while roles stay in user_roles and are assigned explicitly; why: personal data must not grant privileges or promote the first signup.
 - Link parsing (YouTube / Vimeo / Google Drive / direct file) lives only in `src/lib/video-source.ts`; why: one place decides playback and thumbnail source.
 - Thumbnails come from the video itself: provider thumbnails for embeds, a canvas-captured JPEG data URL stored in `videos.thumbnail_url` for direct files (public storage buckets are blocked in this workspace), falling back to a `<video>` first frame; why: no manual thumbnail uploads.

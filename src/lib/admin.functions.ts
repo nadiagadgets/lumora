@@ -1,37 +1,21 @@
 import { createServerFn } from "@tanstack/react-start";
 import { parseVideoUrl } from "./video-source";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { assertAdminRole } from "./admin-access";
 
-/** Compares without leaking timing information about how many characters matched. */
-function safeEqual(a: string, b: string) {
-  let diff = a.length ^ b.length;
-  for (let i = 0; i < Math.max(a.length, b.length); i++) {
-    diff |= (a.charCodeAt(i) || 0) ^ (b.charCodeAt(i) || 0);
-  }
-  return diff === 0;
-}
-
-async function assertAdmin(password: unknown) {
-  const expected = process.env["ADMIN_PASSWORD"];
-  if (!expected) throw new Error("এডমিন পাসওয়ার্ড সেট করা নেই");
-  if (typeof password !== "string" || !safeEqual(password, expected)) {
-    // Slow down guessing.
-    await new Promise((r) => setTimeout(r, 800));
-    throw new Error("ভুল পাসওয়ার্ড");
-  }
-}
-
-export const checkAdminPassword = createServerFn({ method: "POST" })
-  .inputValidator((input: { password: string }) => ({ password: String(input?.password ?? "") }))
-  .handler(async ({ data }) => {
-    await assertAdmin(data.password);
+export const checkAdminAccess = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    await assertAdminRole(context.supabase, context.userId);
     return { ok: true as const };
   });
 
 const MAX_THUMB_CHARS = 600_000;
 
 export const addVideo = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
   .inputValidator(
-    (input: { password: string; url: string; title: string; description?: string; thumbnail?: string | null }) => {
+    (input: { url: string; title: string; description?: string; thumbnail?: string | null }) => {
       const title = String(input?.title ?? "").trim();
       if (!title || title.length > 200) throw new Error("শিরোনাম দিন (২০০ অক্ষরের মধ্যে)");
       const description = String(input?.description ?? "").trim().slice(0, 2000);
@@ -44,13 +28,12 @@ export const addVideo = createServerFn({ method: "POST" })
         if (!ok || t.length > MAX_THUMB_CHARS) throw new Error("থাম্বনেইল ঠিক নেই");
         thumbnail = t;
       }
-      return { password: String(input?.password ?? ""), title, description, parsed, thumbnail };
+      return { title, description, parsed, thumbnail };
     },
   )
-  .handler(async ({ data }) => {
-    await assertAdmin(data.password);
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { data: row, error } = await supabaseAdmin
+  .handler(async ({ data, context }) => {
+    await assertAdminRole(context.supabase, context.userId);
+    const { data: row, error } = await context.supabase
       .from("videos")
       .insert({
         title: data.title,
@@ -67,14 +50,38 @@ export const addVideo = createServerFn({ method: "POST" })
   });
 
 export const deleteVideo = createServerFn({ method: "POST" })
-  .inputValidator((input: { password: string; id: string }) => ({
-    password: String(input?.password ?? ""),
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: { id: string }) => ({
     id: String(input?.id ?? ""),
   }))
-  .handler(async ({ data }) => {
-    await assertAdmin(data.password);
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { error } = await supabaseAdmin.from("videos").delete().eq("id", data.id);
+  .handler(async ({ data, context }) => {
+    await assertAdminRole(context.supabase, context.userId);
+    const { error } = await context.supabase.from("videos").delete().eq("id", data.id);
     if (error) throw new Error(error.message);
     return { ok: true as const };
+  });
+
+export const getAdminProfile = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    await assertAdminRole(context.supabase, context.userId);
+    const { data, error } = await context.supabase.from("profiles").select("display_name, avatar_url").eq("id", context.userId).single();
+    if (error) throw new Error("ব্যক্তিগত তথ্য লোড করা যায়নি");
+    return data;
+  });
+
+export const saveAdminProfile = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: { display_name: string; avatar_url: string }) => {
+    const display_name = String(input.display_name ?? "").trim().slice(0, 100);
+    const avatar_url = String(input.avatar_url ?? "").trim();
+    if (avatar_url && !/^https:\/\//.test(avatar_url)) throw new Error("ছবির সঠিক HTTPS লিংক দিন");
+    if (avatar_url.length > 2000) throw new Error("ছবির লিংক অনেক বড়");
+    return { display_name, avatar_url };
+  })
+  .handler(async ({ data, context }) => {
+    await assertAdminRole(context.supabase, context.userId);
+    const { error } = await context.supabase.from("profiles").update(data).eq("id", context.userId);
+    if (error) throw new Error("ব্যক্তিগত তথ্য সংরক্ষণ করা যায়নি");
+    return { ok: true };
   });

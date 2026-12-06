@@ -12,7 +12,7 @@ import { captureFrame } from "@/lib/capture-thumbnail";
 import { addVideo } from "@/lib/admin.functions";
 import { fetchVideoTitle } from "@/lib/videos.functions";
 
-export function AddVideoForm({ password, onUnauthorized }: { password: string; onUnauthorized: () => void }) {
+export function AddVideoForm({ onUnauthorized }: { onUnauthorized: () => void }) {
   const queryClient = useQueryClient();
   const add = useServerFn(addVideo);
   const lookupTitle = useServerFn(fetchVideoTitle);
@@ -90,13 +90,13 @@ export function AddVideoForm({ password, onUnauthorized }: { password: string; o
     if (!parsed || !title.trim()) return;
     setSaving(true);
     try {
-      await add({ data: { password, url: parsed.url, title, description, thumbnail: captured } });
+      await add({ data: { url: parsed.url, title, description, thumbnail: captured } });
       toast.success("ভিডিও যোগ হয়েছে");
       reset();
       await queryClient.invalidateQueries({ queryKey: ["videos"] });
     } catch (err) {
       const msg = err instanceof Error ? err.message : "ভিডিও যোগ করা যায়নি";
-      if (msg.includes("ভুল পাসওয়ার্ড")) onUnauthorized();
+      if (msg.includes("Unauthorized") || msg.includes("এডমিন অনুমতি")) onUnauthorized();
       toast.error(msg);
     } finally {
       setSaving(false);

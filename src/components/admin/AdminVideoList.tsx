@@ -23,7 +23,7 @@ import { deleteVideo } from "@/lib/admin.functions";
 import type { VideoDTO } from "@/lib/videos.functions";
 import { toBnDigits } from "@/lib/site";
 
-export function AdminVideoList({ password, onUnauthorized }: { password: string; onUnauthorized: () => void }) {
+export function AdminVideoList({ onUnauthorized }: { onUnauthorized: () => void }) {
   const { data: videos = [], isLoading } = useQuery(videosQuery());
   const queryClient = useQueryClient();
   const remove = useServerFn(deleteVideo);
@@ -32,12 +32,12 @@ export function AdminVideoList({ password, onUnauthorized }: { password: string;
   const confirmDelete = async () => {
     if (!pending) return;
     try {
-      await remove({ data: { password, id: pending.id } });
+      await remove({ data: { id: pending.id } });
       toast.success("ভিডিও মুছে ফেলা হয়েছে");
       await queryClient.invalidateQueries({ queryKey: ["videos"] });
     } catch (err) {
       const msg = err instanceof Error ? err.message : "মুছে ফেলা যায়নি";
-      if (msg.includes("ভুল পাসওয়ার্ড")) onUnauthorized();
+      if (msg.includes("Unauthorized") || msg.includes("এডমিন অনুমতি")) onUnauthorized();
       toast.error(msg);
     } finally {
       setPending(null);

@@ -3,7 +3,6 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { Play } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { SiteHeader } from "@/components/site/SiteHeader";
-import { SiteFooter } from "@/components/site/SiteFooter";
 import { VideoCard, formatVideoDate } from "@/components/site/VideoCard";
 import { VideoThumb } from "@/components/site/VideoThumb";
 import { EmptyState } from "@/components/site/EmptyState";
@@ -105,7 +104,6 @@ function HomePage() {
           </>
         )}
       </main>
-      <SiteFooter />
     </div>
   );
 }

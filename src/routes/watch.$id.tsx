@@ -3,7 +3,6 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { SiteHeader } from "@/components/site/SiteHeader";
-import { SiteFooter } from "@/components/site/SiteFooter";
 import { VideoPlayer } from "@/components/site/VideoPlayer";
 import { VideoCard, formatVideoDate } from "@/components/site/VideoCard";
 import { videoQuery, videosQuery } from "@/lib/video-queries";
@@ -106,7 +105,6 @@ function WatchPage() {
           )}
         </div>
       </main>
-      <SiteFooter />
     </div>
   );
 }
